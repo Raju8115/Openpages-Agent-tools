@@ -1,0 +1,370 @@
+openapi: 3.0.3
+info:
+  title: OpenPages AI Agent API
+  version: 1.0.0
+  description: |
+    OpenAPI definition for importing OpenPages tools into watsonx Orchestrate.
+    Update the `servers.url` value to the reachable URL of the FastAPI service before import.
+servers:
+  - url: http://9.30.44.37:8005
+    description: Fyre-hosted FastAPI service
+tags:
+  - name: health
+    description: Service health endpoints
+  - name: workflow
+    description: Workflow analysis operations
+  - name: field
+    description: Field metadata insight operations
+  - name: system
+    description: OpenPages system exploration operations
+paths:
+  /:
+    get:
+      tags:
+        - health
+      operationId: getRootHealth
+      summary: Basic health check
+      description: Returns the basic status of the OpenPages AI Agent API service.
+      responses:
+        '200':
+          description: Service is healthy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RootHealthResponse'
+  /health:
+    get:
+      tags:
+        - health
+      operationId: getDetailedHealth
+      summary: Detailed health check
+      description: Returns detailed operational status for the service components.
+      responses:
+        '200':
+          description: Detailed service health
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DetailedHealthResponse'
+  /analyze-workflow:
+    post:
+      tags:
+        - workflow
+      operationId: analyzeWorkflow
+      summary: Analyze workflow definition
+      description: Retrieve and return workflow definition details for an OpenPages workflow ID.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WorkflowAnalysisRequest'
+      responses:
+        '200':
+          description: Workflow details returned successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkflowAnalysisResponse'
+        '500':
+          description: Unexpected server or OpenPages API error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /field-insight:
+    post:
+      tags:
+        - field
+      operationId: getFieldInsight
+      summary: Get field insight
+      description: |
+        Returns insight, metadata, and recommendations for a field in an OpenPages object type.
+        Note: this path is documented for Orchestrate import and should exist in the running service.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FieldInsightRequest'
+      responses:
+        '200':
+          description: Field insight returned successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FieldInsightResponse'
+        '500':
+          description: Unexpected server or OpenPages API error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /system-types:
+    get:
+      tags:
+        - system
+      operationId: getSystemTypes
+      summary: List system object types
+      description: Returns the configured OpenPages object types available in the system.
+      responses:
+        '200':
+          description: Object types returned successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemTypesResponse'
+        '500':
+          description: Unexpected server or OpenPages API error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /folder-structure:
+    get:
+      tags:
+        - system
+      operationId: getFolderStructure
+      summary: Get folder structure
+      description: Returns the OpenPages folder hierarchy in simplified form.
+      responses:
+        '200':
+          description: Folder structure returned successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FolderStructureResponse'
+        '500':
+          description: Unexpected server or OpenPages API error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+components:
+  schemas:
+    WorkflowAnalysisRequest:
+      type: object
+      required:
+        - workflow_id
+      properties:
+        workflow_id:
+          type: string
+          description: OpenPages workflow definition ID
+          example: "1"
+    FieldInsightRequest:
+      type: object
+      required:
+        - field_name
+      properties:
+        field_name:
+          type: string
+          description: Internal or display field name to inspect
+          example: Conclusions
+        profile:
+          type: string
+          description: OpenPages profile name
+          default: OpenPages ORM Master
+          example: OpenPages ORM Master
+        object_type:
+          type: string
+          description: OpenPages object type
+          default: ScenarioAnalysis
+          example: ScenarioAnalysis
+    RootHealthResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          example: healthy
+        service:
+          type: string
+          example: OpenPages AI Agent API
+        version:
+          type: string
+          example: 1.0.0
+    DetailedHealthResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          example: healthy
+        services:
+          type: object
+          properties:
+            workflow:
+              type: string
+              example: operational
+            field:
+              type: string
+              example: operational
+            system:
+              type: string
+              example: operational
+    WorkflowStageTransition:
+      type: object
+      properties:
+        label:
+          type: string
+        target:
+          type: string
+        notify_assignees:
+          type: boolean
+        notify_subscribers:
+          type: boolean
+    WorkflowStage:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        label:
+          type: string
+        type:
+          type: string
+        access_type:
+          type: string
+        transitions:
+          type: array
+          items:
+            $ref: '#/components/schemas/WorkflowStageTransition'
+        transition_count:
+          type: integer
+    WorkflowTransition:
+      type: object
+      properties:
+        from:
+          type: string
+        action:
+          type: string
+        to:
+          type: string
+    WorkflowAnalysisResponse:
+      type: object
+      additionalProperties: true
+      properties:
+        workflow_id:
+          type: string
+        workflow_name:
+          type: string
+        type:
+          type: string
+        type_definition:
+          type: string
+        state:
+          type: string
+        is_enabled:
+          type: boolean
+        is_automated:
+          type: boolean
+        version:
+          type: string
+        total_stages:
+          type: integer
+        explanation:
+          type: string
+        workflow_flow:
+          type: array
+          items:
+            type: string
+        stages:
+          type: array
+          items:
+            $ref: '#/components/schemas/WorkflowStage'
+        all_transitions:
+          type: array
+          items:
+            $ref: '#/components/schemas/WorkflowTransition'
+        recommendations:
+          type: array
+          items:
+            type: string
+    FieldInsightResponse:
+      type: object
+      properties:
+        field:
+          type: string
+        found:
+          type: boolean
+        object_type:
+          type: string
+        label:
+          type: string
+        data_type:
+          type: string
+        required:
+          type: boolean
+        read_only:
+          type: boolean
+        max_length:
+          type: integer
+          nullable: true
+        description:
+          type: string
+        insight:
+          type: string
+        recommendation:
+          type: string
+        message:
+          type: string
+        suggestion:
+          type: string
+    SystemType:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        display_name:
+          type: string
+        description:
+          type: string
+    SystemTypesResponse:
+      type: object
+      properties:
+        total_types:
+          type: integer
+        types:
+          type: array
+          items:
+            $ref: '#/components/schemas/SystemType'
+        summary:
+          type: string
+    Folder:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        path:
+          type: string
+        parent_id:
+          type: string
+        type:
+          type: string
+        children_count:
+          type: integer
+        children:
+          type: array
+          items:
+            $ref: '#/components/schemas/Folder'
+    FolderStructureResponse:
+      type: object
+      properties:
+        total_folders:
+          type: integer
+        folders:
+          type: array
+          items:
+            $ref: '#/components/schemas/Folder'
+        summary:
+          type: string
+    ErrorResponse:
+      type: object
+      properties:
+        detail:
+          type: string
+
+# Made with Bob

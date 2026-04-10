@@ -1,0 +1,141 @@
+kind: toolset
+apiVersion: v1
+metadata:
+  name: openpages-tools
+  displayName: OpenPages Tools
+  description: Tool manifest definitions for OpenPages AI Agent.
+spec:
+  tools:
+    - name: analyze_workflow
+      displayName: Analyze Workflow
+      description: Analyze an OpenPages workflow definition by workflow ID.
+      type: http
+      http:
+        method: POST
+        url: http://9.30.44.37:8005/analyze-workflow
+        headers:
+          Content-Type: application/json
+        request:
+          contentType: application/json
+          body:
+            workflow_id: ${workflow_id}
+        inputSchema:
+          type: object
+          required:
+            - workflow_id
+          properties:
+            workflow_id:
+              type: string
+              description: OpenPages workflow definition ID
+        responseSchema:
+          type: object
+          additionalProperties: true
+
+    - name: get_field_insight
+      displayName: Get Field Insight
+      description: Get detailed insight and recommendations for an OpenPages field.
+      type: http
+      http:
+        method: POST
+        url: http://9.30.44.37:8005/field-insight
+        headers:
+          Content-Type: application/json
+        request:
+          contentType: application/json
+          body:
+            field_name: ${field_name}
+            profile: ${profile}
+            object_type: ${object_type}
+        inputSchema:
+          type: object
+          required:
+            - field_name
+          properties:
+            field_name:
+              type: string
+              description: Field internal or display name
+            profile:
+              type: string
+              description: OpenPages profile name
+              default: OpenPages ORM Master
+            object_type:
+              type: string
+              description: OpenPages object type
+              default: ScenarioAnalysis
+        responseSchema:
+          type: object
+          properties:
+            field:
+              type: string
+            found:
+              type: boolean
+            object_type:
+              type: string
+            label:
+              type: string
+            data_type:
+              type: string
+            required:
+              type: boolean
+            read_only:
+              type: boolean
+            max_length:
+              type: integer
+            description:
+              type: string
+            insight:
+              type: string
+            recommendation:
+              type: string
+            message:
+              type: string
+            suggestion:
+              type: string
+
+    - name: get_system_types
+      displayName: Get System Types
+      description: List the available OpenPages object types.
+      type: http
+      http:
+        method: GET
+        url: http://9.30.44.37:8005/system-types
+        responseSchema:
+          type: object
+          properties:
+            total_types:
+              type: integer
+            summary:
+              type: string
+            types:
+              type: array
+              items:
+                type: object
+                properties:
+                  id:
+                    type: string
+                  name:
+                    type: string
+                  display_name:
+                    type: string
+                  description:
+                    type: string
+
+    - name: get_folder_structure
+      displayName: Get Folder Structure
+      description: Retrieve the OpenPages folder hierarchy.
+      type: http
+      http:
+        method: GET
+        url: http://9.30.44.37:8005/folder-structure
+        responseSchema:
+          type: object
+          properties:
+            total_folders:
+              type: integer
+            summary:
+              type: string
+            folders:
+              type: array
+              items:
+                type: object
+                additionalProperties: true
